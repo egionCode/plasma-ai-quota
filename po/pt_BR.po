@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: com.egion.aiquota\n"
 "Report-Msgid-Bugs-To: https://github.com/egionCode/plasma-ai-quota/issues\n"
-"POT-Creation-Date: 2026-10-13 08:58-0300\n"
+"POT-Creation-Date: 2026-12-15 08:53-0300\n"
 "PO-Revision-Date: 2026-10-13 08:04-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: Brazilian Portuguese\n"
@@ -74,105 +74,132 @@ msgstr "Contas:"
 msgid "Show the email of each account"
 msgstr "Mostrar o e-mail de cada conta"
 
-#: com.egion.aiquota/contents/ui/configSources.qml:76
+#: com.egion.aiquota/contents/ui/configSources.qml:79
 msgid "clauth (multiple Claude accounts)"
 msgstr "clauth (várias contas Claude)"
 
-#: com.egion.aiquota/contents/ui/configSources.qml:80
+#: com.egion.aiquota/contents/ui/configSources.qml:83
 msgid "Claude accounts:"
 msgstr "Contas Claude:"
 
-#: com.egion.aiquota/contents/ui/configSources.qml:81
+#: com.egion.aiquota/contents/ui/configSources.qml:84
 msgid "Use clauth when installed"
 msgstr "Usar o clauth quando instalado"
 
-#: com.egion.aiquota/contents/ui/configSources.qml:85
+#: com.egion.aiquota/contents/ui/configSources.qml:88
 msgid "Executable:"
 msgstr "Executável:"
 
-#: com.egion.aiquota/contents/ui/configSources.qml:89
+#: com.egion.aiquota/contents/ui/configSources.qml:92
 msgid "clauth executable"
 msgstr "Executável do clauth"
 
-#: com.egion.aiquota/contents/ui/configSources.qml:98
-msgid "Default source for Claude: shows every clauth profile. Keep \"clauth daemon\" running so usage stays current."
-msgstr "Fonte padrão do Claude: mostra todos os perfis do clauth. Deixe o \"clauth daemon\" rodando para o uso ficar atualizado."
+#: com.egion.aiquota/contents/ui/configSources.qml:101
+msgid ""
+"Default source for Claude: shows every clauth profile. Keep \"clauth "
+"daemon\" running so usage stays current."
+msgstr ""
+"Fonte padrão do Claude: mostra todos os perfis do clauth. Deixe o \"clauth "
+"daemon\" rodando para o uso ficar atualizado."
 
-#: com.egion.aiquota/contents/ui/configSources.qml:103
+#: com.egion.aiquota/contents/ui/configSources.qml:106
 msgid "Claude Code (without clauth)"
 msgstr "Claude Code (sem clauth)"
 
-#: com.egion.aiquota/contents/ui/configSources.qml:107
+#: com.egion.aiquota/contents/ui/configSources.qml:110
 msgid "Fallback:"
 msgstr "Alternativa:"
 
-#: com.egion.aiquota/contents/ui/configSources.qml:108
+#: com.egion.aiquota/contents/ui/configSources.qml:111
 msgid "Read the active account directly when clauth is not available"
 msgstr "Ler a conta ativa direto quando o clauth não estiver disponível"
 
-#: com.egion.aiquota/contents/ui/configSources.qml:112
+#: com.egion.aiquota/contents/ui/configSources.qml:115
 msgid "Credentials:"
 msgstr "Credenciais:"
 
-#: com.egion.aiquota/contents/ui/configSources.qml:116
+#: com.egion.aiquota/contents/ui/configSources.qml:119
 msgid "Claude Code .credentials.json file"
 msgstr "Arquivo .credentials.json do Claude Code"
 
-#: com.egion.aiquota/contents/ui/configSources.qml:122
+#: com.egion.aiquota/contents/ui/configSources.qml:125
 msgid "Codex"
 msgstr "Codex"
 
-#: com.egion.aiquota/contents/ui/configSources.qml:126
+#: com.egion.aiquota/contents/ui/configSources.qml:129
 msgid "ChatGPT account:"
 msgstr "Conta ChatGPT:"
 
-#: com.egion.aiquota/contents/ui/configSources.qml:127
+#: com.egion.aiquota/contents/ui/configSources.qml:130
+#: com.egion.aiquota/contents/ui/configSources.qml:150
 msgid "Show"
 msgstr "Mostrar"
 
-#: com.egion.aiquota/contents/ui/configSources.qml:131
+#: com.egion.aiquota/contents/ui/configSources.qml:134
 msgid "Codex folder:"
 msgstr "Pasta do Codex:"
 
-#: com.egion.aiquota/contents/ui/configSources.qml:136
+#: com.egion.aiquota/contents/ui/configSources.qml:139
 msgid "Codex folder (contains auth.json)"
 msgstr "Pasta do Codex (contém auth.json)"
 
-#: com.egion.aiquota/contents/ui/configSources.qml:142
+#: com.egion.aiquota/contents/ui/configSources.qml:145
+msgid "Antigravity (agy)"
+msgstr "Antigravity (agy)"
+
+#: com.egion.aiquota/contents/ui/configSources.qml:149
+msgid "Antigravity quota:"
+msgstr "Cota do Antigravity:"
+
+#: com.egion.aiquota/contents/ui/configSources.qml:154
+msgid "agy executable:"
+msgstr "Executável do agy:"
+
+#: com.egion.aiquota/contents/ui/configSources.qml:158
+msgid "agy executable"
+msgstr "Executável do agy"
+
+#: com.egion.aiquota/contents/ui/configSources.qml:164
 msgid "Advanced"
 msgstr "Avançado"
 
-#: com.egion.aiquota/contents/ui/configSources.qml:146
+#: com.egion.aiquota/contents/ui/configSources.qml:168
 msgid "Python:"
 msgstr "Python:"
 
-#: com.egion.aiquota/contents/ui/configSources.qml:155
-msgid "Could not run the collector with this Python. Use an absolute path, e.g. /usr/bin/python3."
-msgstr "Não consegui rodar o coletor com este Python. Use um caminho absoluto, ex: /usr/bin/python3."
+#: com.egion.aiquota/contents/ui/configSources.qml:177
+msgid ""
+"Could not run the collector with this Python. Use an absolute path, e.g. /"
+"usr/bin/python3."
+msgstr ""
+"Não consegui rodar o coletor com este Python. Use um caminho absoluto, ex: /"
+"usr/bin/python3."
 
-#: com.egion.aiquota/contents/ui/FullRepresentation.qml:179
+#: com.egion.aiquota/contents/ui/FullRepresentation.qml:203
 #: com.egion.aiquota/contents/ui/main.qml:89
 msgid "No subscription found"
 msgstr "Nenhuma assinatura encontrada"
 
-#: com.egion.aiquota/contents/ui/FullRepresentation.qml:180
+#: com.egion.aiquota/contents/ui/FullRepresentation.qml:204
 msgid "Log in to Claude Code or Codex, or point to the files in the settings."
-msgstr "Faça login no Claude Code ou no Codex, ou aponte os caminhos nas configurações."
+msgstr ""
+"Faça login no Claude Code ou no Codex, ou aponte os caminhos nas "
+"configurações."
 
-#: com.egion.aiquota/contents/ui/FullRepresentation.qml:183
-#: com.egion.aiquota/contents/ui/FullRepresentation.qml:245
+#: com.egion.aiquota/contents/ui/FullRepresentation.qml:207
+#: com.egion.aiquota/contents/ui/FullRepresentation.qml:286
 msgid "Configure sources"
 msgstr "Configurar fontes"
 
-#: com.egion.aiquota/contents/ui/FullRepresentation.qml:218
+#: com.egion.aiquota/contents/ui/FullRepresentation.qml:259
 msgid "Updating..."
 msgstr "Atualizando..."
 
-#: com.egion.aiquota/contents/ui/FullRepresentation.qml:219
+#: com.egion.aiquota/contents/ui/FullRepresentation.qml:260
 msgid "Updated %1"
 msgstr "Atualizado %1"
 
-#: com.egion.aiquota/contents/ui/FullRepresentation.qml:234
+#: com.egion.aiquota/contents/ui/FullRepresentation.qml:275
 msgid "Refresh"
 msgstr "Atualizar"
 
@@ -224,67 +251,77 @@ msgstr "Cota de IA"
 msgid "Loading..."
 msgstr "Carregando..."
 
-#: com.egion.aiquota/contents/ui/main.qml:117
-msgid "Codex: no live data (%1), showing the last usage recorded in the sessions."
-msgstr "Codex: sem dado ao vivo (%1), mostrando o último uso registrado nas sessões."
+#: com.egion.aiquota/contents/ui/main.qml:118
+msgid ""
+"Codex: no live data (%1), showing the last usage recorded in the sessions."
+msgstr ""
+"Codex: sem dado ao vivo (%1), mostrando o último uso registrado nas sessões."
 
-#: com.egion.aiquota/contents/ui/main.qml:122
+#: com.egion.aiquota/contents/ui/main.qml:123
 msgid "clauth not found at %1. Set the path under Sources."
 msgstr "clauth não encontrado em %1. Ajuste o caminho em Fontes."
 
-#: com.egion.aiquota/contents/ui/main.qml:123
-msgid "%1: credentials not found at %2. Log in with the CLI or set the path under Sources."
-msgstr "%1: credenciais não encontradas em %2. Faça login na CLI ou ajuste o caminho em Fontes."
+#: com.egion.aiquota/contents/ui/main.qml:124
+msgid ""
+"%1: credentials not found at %2. Log in with the CLI or set the path under "
+"Sources."
+msgstr ""
+"%1: credenciais não encontradas em %2. Faça login na CLI ou ajuste o caminho "
+"em Fontes."
 
-#: com.egion.aiquota/contents/ui/main.qml:125
+#: com.egion.aiquota/contents/ui/main.qml:126
 msgid "%1: token expired. Open the CLI once so it can renew the login."
 msgstr "%1: token vencido. Abra a CLI uma vez para ela renovar o login."
 
-#: com.egion.aiquota/contents/ui/main.qml:127
+#: com.egion.aiquota/contents/ui/main.qml:128
 msgid "%1: login rejected. Log in again with the CLI."
 msgstr "%1: login recusado. Entre de novo na CLI."
 
-#: com.egion.aiquota/contents/ui/main.qml:129
+#: com.egion.aiquota/contents/ui/main.qml:130
 msgid "%1: logged in with an API key, there is no subscription quota to show."
 msgstr "%1: login por API key, sem cota de assinatura para mostrar."
 
-#: com.egion.aiquota/contents/ui/main.qml:131
+#: com.egion.aiquota/contents/ui/main.qml:132
 msgid "%1: %2"
 msgstr "%1: %2"
 
-#: com.egion.aiquota/contents/ui/main.qml:137
+#: com.egion.aiquota/contents/ui/main.qml:138
 msgid "token expired"
 msgstr "token vencido"
 
-#: com.egion.aiquota/contents/ui/main.qml:138
+#: com.egion.aiquota/contents/ui/main.qml:139
 msgid "login rejected"
 msgstr "login recusado"
 
-#: com.egion.aiquota/contents/ui/main.qml:139
+#: com.egion.aiquota/contents/ui/main.qml:140
 msgid "no connection"
 msgstr "sem conexão"
 
-#: com.egion.aiquota/contents/ui/main.qml:140
+#: com.egion.aiquota/contents/ui/main.qml:141
 msgid "request limit reached"
 msgstr "limite de consultas atingido"
 
-#: com.egion.aiquota/contents/ui/main.qml:141
+#: com.egion.aiquota/contents/ui/main.qml:142
 msgid "unexpected response format"
 msgstr "resposta em formato inesperado"
 
-#: com.egion.aiquota/contents/ui/main.qml:142
+#: com.egion.aiquota/contents/ui/main.qml:143
 msgid "credentials not found"
 msgstr "credenciais não encontradas"
 
-#: com.egion.aiquota/contents/ui/main.qml:143
+#: com.egion.aiquota/contents/ui/main.qml:144
 msgid "request failed"
 msgstr "erro ao consultar"
 
-#: com.egion.aiquota/contents/ui/main.qml:152
-msgid "The clauth daemon is not running, so Claude usage only updates while clauth is open. Run \"clauth daemon\" to keep it current."
-msgstr "O daemon do clauth não está rodando, então o uso do Claude só atualiza com o clauth aberto. Rode \"clauth daemon\" para manter atualizado."
+#: com.egion.aiquota/contents/ui/main.qml:153
+msgid ""
+"The clauth daemon is not running, so Claude usage only updates while clauth "
+"is open. Run \"clauth daemon\" to keep it current."
+msgstr ""
+"O daemon do clauth não está rodando, então o uso do Claude só atualiza com o "
+"clauth aberto. Rode \"clauth daemon\" para manter atualizado."
 
-#: com.egion.aiquota/contents/ui/main.qml:183
+#: com.egion.aiquota/contents/ui/main.qml:186
 msgid "Could not run the collector. Check the Python setting under Sources."
 msgstr "Não consegui rodar o coletor. Confira o Python em Fontes."
 
