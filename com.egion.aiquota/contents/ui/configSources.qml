@@ -23,6 +23,8 @@ KCM.SimpleKCM {
     property alias cfg_clauthPath: clauthField.text
     property alias cfg_codexEnabled: codexCheck.checked
     property alias cfg_codexHome: codexField.text
+    property alias cfg_agyEnabled: agyCheck.checked
+    property alias cfg_agyPath: agyField.text
     property alias cfg_pythonPath: pythonInput.text
 
     // Resultado do --detect; {} ate a primeira resposta
@@ -37,6 +39,7 @@ KCM.SimpleKCM {
             claudeEnabled: true, claudeCredsPath: claudeField.text,
             clauthEnabled: true, clauthPath: clauthField.text,
             codexEnabled: true, codexHome: codexField.text,
+            agyEnabled: true, agyPath: agyField.text,
             detect: true,
         }));
     }
@@ -134,6 +137,25 @@ KCM.SimpleKCM {
             detectedPath: page.info("codex").path
             found: page.info("codex").found
             dialogTitle: i18n("Codex folder (contains auth.json)")
+            onTextChanged: detectDebounce.restart()
+        }
+
+        Kirigami.Separator {
+            Kirigami.FormData.isSection: true
+            Kirigami.FormData.label: i18n("Antigravity (agy)")
+        }
+        QQC2.CheckBox {
+            id: agyCheck
+            Kirigami.FormData.label: i18n("Antigravity quota:")
+            text: i18n("Show")
+        }
+        PathField {
+            id: agyField
+            Kirigami.FormData.label: i18n("agy executable:")
+            enabled: agyCheck.checked
+            detectedPath: page.info("agy").path
+            found: page.info("agy").found
+            dialogTitle: i18n("agy executable")
             onTextChanged: detectDebounce.restart()
         }
 

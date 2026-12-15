@@ -46,6 +46,13 @@
     <entry name="codexHome" type="String">
       <default></default>
     </entry>
+    <!-- agy (Antigravity CLI): cota por grupo de modelos, lida com o subcomando "agy usage" -->
+    <entry name="agyEnabled" type="Bool">
+      <default>true</default>
+    </entry>
+    <entry name="agyPath" type="String">
+      <default></default>
+    </entry>
     <!-- Interpretador do coletor. Caminho absoluto se o PATH do plasmashell nao achar -->
     <entry name="pythonPath" type="String">
       <default>python3</default>

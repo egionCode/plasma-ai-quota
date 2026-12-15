@@ -105,6 +105,7 @@ PlasmoidItem {
         switch (s) {
         case "claude": return "Claude";
         case "clauth": return "clauth";
+        case "agy":    return "Antigravity";
         default:       return "Codex";
         }
     }
@@ -164,6 +165,8 @@ PlasmoidItem {
             clauthPath: Plasmoid.configuration.clauthPath,
             codexEnabled: Plasmoid.configuration.codexEnabled,
             codexHome: Plasmoid.configuration.codexHome,
+            agyEnabled: Plasmoid.configuration.agyEnabled,
+            agyPath: Plasmoid.configuration.agyPath,
         }));
     }
 
@@ -231,6 +234,8 @@ PlasmoidItem {
         function onClauthPathChanged() { configDebounce.restart(); }
         function onCodexEnabledChanged() { configDebounce.restart(); }
         function onCodexHomeChanged() { configDebounce.restart(); }
+        function onAgyEnabledChanged() { configDebounce.restart(); }
+        function onAgyPathChanged() { configDebounce.restart(); }
         function onPythonPathChanged() { configDebounce.restart(); }
     }
 

@@ -136,6 +136,8 @@ export function buildCommand(python, script, cfg) {
     else if (cfg.clauthPath) parts.push('--clauth-bin', shellQuote(cfg.clauthPath));
     if (!cfg.codexEnabled) parts.push('--no-codex');
     else if (cfg.codexHome) parts.push('--codex-home', shellQuote(cfg.codexHome));
+    if (!cfg.agyEnabled) parts.push('--no-agy');
+    else if (cfg.agyPath) parts.push('--agy-bin', shellQuote(cfg.agyPath));
     if (cfg.detect) parts.push('--detect');
     // stderr fica separado (o engine executable entrega os dois): um aviso do Python
     // no stderr nao pode corromper o JSON do stdout

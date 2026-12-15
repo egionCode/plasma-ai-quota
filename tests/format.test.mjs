@@ -64,8 +64,9 @@ test('parseOutput normaliza e rejeita lixo', () => {
 test('buildCommand respeita fontes desligadas e escapa caminhos', () => {
     const cmd = F.buildCommand('', '/p/fetch.py', {
         claudeEnabled: true, claudeCredsPath: "/home/o'neil/c.json",
-        clauthEnabled: false, codexEnabled: true, codexHome: '',
+        clauthEnabled: false, codexEnabled: true, codexHome: '', agyEnabled: true,
     });
     assert.equal(cmd, "'python3' '/p/fetch.py' --claude-creds '/home/o'\\''neil/c.json' --no-clauth");
-    assert.match(F.buildCommand('py', 's', { detect: true }), /--no-claude --no-clauth --no-codex --detect$/);
+    assert.match(F.buildCommand('py', 's', { detect: true }), /--no-claude --no-clauth --no-codex --no-agy --detect$/);
+    assert.match(F.buildCommand('', 's', { agyEnabled: true, agyPath: '/o/agy' }), /--agy-bin '\/o\/agy'$/);
 });
