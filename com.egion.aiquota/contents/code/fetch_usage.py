@@ -16,6 +16,9 @@ Fontes:
   - Codex: ~/.codex/auth.json (ou $CODEX_HOME) -> GET chatgpt.com/backend-api/wham/usage.
     Se o token venceu ou a rede falhou, usa o ultimo "rate_limits" gravado nas sessoes
     (~/.codex/sessions/**/rollout-*.jsonl).
+  - agy (Antigravity CLI): `agy usage --json` devolve a cota por grupo de modelos
+    (Gemini; Claude e GPT), cada grupo com janela de 5h e semanal. Vira uma conta por
+    grupo, menos o de Claude e GPT (ja coberto pelas outras fontes). O proprio agy fala com o servidor: o coletor nunca le o token dele.
 
 Decisoes nao obvias:
   - SOMENTE LEITURA: nunca renova token. Os refresh tokens sao rotativos; renovar aqui
@@ -38,7 +41,8 @@ Decisoes nao obvias:
 
 Uso:
   fetch_usage.py [--claude-creds PATH] [--codex-home DIR] [--clauth-bin PATH] [--clauth-home DIR]
-                 [--no-claude] [--no-codex] [--no-clauth] [--timeout S] [--detect]
+                 [--agy-bin PATH] [--no-claude] [--no-codex] [--no-clauth] [--no-agy]
+                 [--timeout S] [--detect]
 """
 
 import argparse
@@ -190,6 +194,20 @@ def find_clauth(explicit=None):
     if found:
         return found
     for cand in ("~/.cargo/bin/clauth", "~/.local/bin/clauth", "/usr/local/bin/clauth"):
+        p = os.path.expanduser(cand)
+        if os.access(p, os.X_OK):
+            return p
+    return None
+
+
+def find_agy(explicit=None):
+    """Mesmo motivo do clauth: o PATH do plasmashell pode nao incluir ~/.local/bin."""
+    if explicit:
+        return explicit if os.access(explicit, os.X_OK) else None
+    found = shutil.which("agy")
+    if found:
+        return found
+    for cand in ("~/.local/bin/agy", "/usr/local/bin/agy", "/usr/bin/agy"):
         p = os.path.expanduser(cand)
         if os.access(p, os.X_OK):
             return p
@@ -436,6 +454,74 @@ def fetch_codex(codex_home, timeout, now):
     }, live_error
 
 
+# --------------------------------------------------------------------------------- agy
+
+# O agy usa "weekly" onde o resto do widget usa a chave "7d"
+AGY_WINDOW_KEYS = {"5h": "5h", "weekly": "7d"}
+AGY_SKIP_GROUP_TERMS = ("claude", "gpt")
+
+
+def parse_agy_usage(data, now):
+    """Saida de `agy usage --json` -> uma conta por grupo de modelos (so o Gemini).
+
+    O agy informa quanto RESTA (remaining_fraction, 0-1); o widget guarda quanto foi
+    USADO. Grupo sem uso nao traz reset_time: a janela sai sem horario de reset.
+    """
+    groups = ((data.get("command") or {}).get("data") or {}).get("groups") \
+        if isinstance(data, dict) else None
+    if not isinstance(groups, list):
+        raise SourceError("parse", "sem grupos de uso")
+    accounts = []
+    for g in groups:
+        if not isinstance(g, dict) or not g.get("name"):
+            continue
+        # Grupo de modelos de terceiros (Claude e GPT): o uso real deles ja aparece nas
+        # fontes do Claude e do Codex, entao so o Gemini e cota exclusiva do agy.
+        if any(t in g["name"].lower() for t in AGY_SKIP_GROUP_TERMS):
+            continue
+        windows = []
+        for b in g.get("buckets") or []:
+            key = AGY_WINDOW_KEYS.get(b.get("window")) if isinstance(b, dict) else None
+            if key and b.get("remaining_fraction") is not None:
+                windows.append(window(key, (1 - float(b["remaining_fraction"])) * 100,
+                                      parse_iso(b.get("reset_time")), now))
+        if windows:
+            windows.sort(key=lambda w: 0 if w["key"] == "5h" else 1)
+            accounts.append({
+                "provider": "agy",
+                "name": g["name"],
+                "plan": "",
+                "source": "live",
+                "fetched_at": iso(now),
+                "stale": False,
+                "active": True,
+                "windows": windows,
+            })
+    if not accounts:
+        raise SourceError("parse", "nenhuma janela de uso na resposta")
+    return accounts
+
+
+def fetch_agy(binary, timeout, now):
+    if not binary:
+        raise SourceError("not_found")
+    try:
+        r = subprocess.run([binary, "usage", "--json"], capture_output=True,
+                           text=True, timeout=timeout)
+    except subprocess.TimeoutExpired:
+        raise SourceError("network", "agy demorou demais")
+    except OSError as e:
+        raise SourceError("not_found", type(e).__name__, path=binary)
+    if r.returncode != 0:
+        # Sem login o agy sai com erro; a mensagem fica fora do detail (pode ter dado de conta)
+        raise SourceError("auth", "agy saiu com %d" % r.returncode, path=binary)
+    try:
+        data = json.loads(r.stdout)
+    except ValueError:
+        raise SourceError("parse", "saida do agy nao e JSON", path=binary)
+    return parse_agy_usage(data, now)
+
+
 # ------------------------------------------------------------------------- orquestracao
 
 def error_entry(source, e):
@@ -530,12 +616,15 @@ def collect(args, now=None):
     claude_path = args.claude_creds or default_claude_creds()
     codex_home = args.codex_home or default_codex_home()
     clauth_bin = None if args.no_clauth else find_clauth(args.clauth_bin)
+    agy_bin = None if args.no_agy else find_agy(args.agy_bin)
     daemon = None
 
-    with ThreadPoolExecutor(max_workers=3) as pool:
+    with ThreadPoolExecutor(max_workers=4) as pool:
         f_clauth = pool.submit(fetch_clauth, clauth_bin, args.timeout * 2) if clauth_bin else None
         f_daemon = pool.submit(clauth_daemon_running, clauth_bin, args.timeout) if clauth_bin else None
         f_codex = None if args.no_codex else pool.submit(fetch_codex, codex_home, args.timeout, now)
+        # agy leva alguns segundos (consulta o servidor), por isso o dobro do timeout e em paralelo
+        f_agy = pool.submit(fetch_agy, agy_bin, args.timeout * 2, now) if agy_bin else None
 
         clauth_ok = False
         if f_clauth:
@@ -568,6 +657,15 @@ def collect(args, now=None):
             except SourceError as e:
                 errors.append(error_entry("codex", e))
 
+        if f_agy:
+            try:
+                accounts.extend(f_agy.result())
+            except SourceError as e:
+                errors.append(error_entry("agy", e))
+        elif not args.no_agy and args.agy_bin:
+            # Mesma regra do clauth: caminho configurado e invalido e erro; agy ausente nao
+            errors.append(error_entry("agy", SourceError("not_found", path=args.agy_bin)))
+
     for acc in accounts:
         acc["id"] = "%s:%s" % (acc["provider"], acc["name"])
         acc.setdefault("auth_ok", True)
@@ -582,11 +680,13 @@ def detect(args):
     claude_path = args.claude_creds or default_claude_creds()
     codex_home = args.codex_home or default_codex_home()
     clauth_bin = find_clauth(args.clauth_bin)
+    agy_bin = find_agy(args.agy_bin)
     return {
         "claude": {"path": claude_path, "found": os.path.isfile(claude_path)},
         "codex": {"path": codex_home,
                   "found": os.path.isfile(os.path.join(codex_home, "auth.json"))},
         "clauth": {"path": clauth_bin or args.clauth_bin or "", "found": bool(clauth_bin)},
+        "agy": {"path": agy_bin or args.agy_bin or "", "found": bool(agy_bin)},
     }
 
 
@@ -597,14 +697,16 @@ def main(argv=None):
     ap.add_argument("--clauth-bin", default="")
     # Pasta de dados do clauth (perfis); so muda se o clauth estiver fora do padrao
     ap.add_argument("--clauth-home", default="")
+    ap.add_argument("--agy-bin", default="")
     ap.add_argument("--no-claude", action="store_true")
     ap.add_argument("--no-codex", action="store_true")
     ap.add_argument("--no-clauth", action="store_true")
+    ap.add_argument("--no-agy", action="store_true")
     ap.add_argument("--timeout", type=float, default=10.0)
     ap.add_argument("--detect", action="store_true")
     args = ap.parse_args(argv)
     # "~" vindo da tela de config nao e expandido pelo shell (vai entre aspas simples)
-    for name in ("claude_creds", "codex_home", "clauth_bin", "clauth_home"):
+    for name in ("claude_creds", "codex_home", "clauth_bin", "clauth_home", "agy_bin"):
         setattr(args, name, os.path.expanduser(getattr(args, name)))
 
     result = detect(args) if args.detect else collect(args)

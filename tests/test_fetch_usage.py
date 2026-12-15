@@ -22,7 +22,9 @@ PAST = "2020-01-01T00:00:00Z"
 
 def args(**kw):
     base = dict(claude_creds="", codex_home="", clauth_bin="", clauth_home="", no_claude=False,
-                no_codex=False, no_clauth=False, timeout=1.0)
+                no_codex=False, no_clauth=False, timeout=1.0,
+                # no_agy ligado por padrao: sem isso o teste rodaria o agy real da maquina
+                agy_bin="", no_agy=True)
     base.update(kw)
     return SimpleNamespace(**base)
 
@@ -349,6 +351,107 @@ class CollectTest(unittest.TestCase):
     def test_errors_do_not_leak_response_body(self):
         err = fu.SourceError("auth", "HTTP 401")
         self.assertEqual(set(fu.error_entry("claude", err)), {"source", "code", "detail", "path"})
+
+
+class AgyTest(unittest.TestCase):
+    # Formato real de `agy usage --json` (so o trecho que o coletor le)
+    RESP = {"status": "SUCCESS", "command": {"name": "usage", "data": {"groups": [
+        {"name": "Gemini Models", "buckets": [
+            {"id": "g-w", "window": "weekly", "remaining_fraction": 0.75, "reset_time": FUTURE},
+            {"id": "g-5", "window": "5h", "remaining_fraction": 0.4, "reset_time": FUTURE}]},
+        {"name": "Claude and GPT models", "buckets": [
+            {"id": "t-w", "window": "weekly", "remaining_fraction": 1},
+            {"id": "t-5", "window": "5h", "remaining_fraction": 1}]},
+    ]}}}
+
+    def test_parse_gemini_only_with_used_pct(self):
+        accs = fu.parse_agy_usage(self.RESP, NOW)
+        # o grupo "Claude and GPT models" fica de fora: ja vem das fontes Claude e Codex
+        self.assertEqual([a["name"] for a in accs], ["Gemini Models"])
+        self.assertEqual({a["provider"] for a in accs}, {"agy"})
+        # 5h primeiro; "restante" vira "usado"
+        ws = accs[0]["windows"]
+        self.assertEqual([w["key"] for w in ws], ["5h", "7d"])
+        self.assertAlmostEqual(ws[0]["used_pct"], 60.0)
+        self.assertAlmostEqual(ws[1]["used_pct"], 25.0)
+        self.assertIsNotNone(ws[0]["resets_at"])
+
+    def test_group_without_reset_time_has_no_reset(self):
+        data = {"command": {"data": {"groups": [{"name": "Gemini Models", "buckets": [
+            {"window": "5h", "remaining_fraction": 1}]}]}}}
+        w = fu.parse_agy_usage(data, NOW)[0]["windows"]
+        self.assertEqual([x["used_pct"] for x in w], [0.0])
+        self.assertEqual([x["resets_at"] for x in w], [None])
+
+    def test_past_reset_zeroes_usage(self):
+        data = json.loads(json.dumps(self.RESP))
+        data["command"]["data"]["groups"][0]["buckets"][1]["reset_time"] = PAST
+        w = fu.parse_agy_usage(data, NOW)[0]["windows"]
+        self.assertEqual(w[0]["used_pct"], 0.0)
+
+    def test_unknown_window_is_ignored_and_empty_is_parse_error(self):
+        data = {"command": {"data": {"groups": [
+            {"name": "X", "buckets": [{"window": "monthly", "remaining_fraction": 0.5}]}]}}}
+        with self.assertRaises(fu.SourceError) as cm:
+            fu.parse_agy_usage(data, NOW)
+        self.assertEqual(cm.exception.code, "parse")
+        with self.assertRaises(fu.SourceError):
+            fu.parse_agy_usage({"x": 1}, NOW)
+
+    def run_fetch(self, **proc):
+        with mock.patch.object(fu.subprocess, "run", return_value=SimpleNamespace(**proc)):
+            return fu.fetch_agy("/x/agy", 1, NOW)
+
+    def test_fetch_ok_and_failures(self):
+        accs = self.run_fetch(returncode=0, stdout=json.dumps(self.RESP), stderr="")
+        self.assertEqual(len(accs), 1)
+        with self.assertRaises(fu.SourceError) as cm:
+            self.run_fetch(returncode=1, stdout="", stderr="not logged in")
+        self.assertEqual(cm.exception.code, "auth")
+        # a mensagem do agy (stderr) nao pode vazar para o erro
+        self.assertNotIn("logged", cm.exception.detail)
+        with self.assertRaises(fu.SourceError) as cm:
+            self.run_fetch(returncode=0, stdout="nao json", stderr="")
+        self.assertEqual(cm.exception.code, "parse")
+        with self.assertRaises(fu.SourceError) as cm:
+            fu.fetch_agy(None, 1, NOW)
+        self.assertEqual(cm.exception.code, "not_found")
+
+    def test_collect_appends_agy_after_other_sources(self):
+        with mock.patch.object(fu, "find_agy", return_value="/x/agy"), \
+                mock.patch.object(fu, "fetch_agy", return_value=fu.parse_agy_usage(self.RESP, NOW)):
+            out = fu.collect(args(no_claude=True, no_codex=True, no_clauth=True, no_agy=False), NOW)
+        self.assertEqual([a["id"] for a in out["accounts"]], ["agy:Gemini Models"])
+
+    def test_collect_agy_failure_is_isolated(self):
+        err = fu.SourceError("auth", "agy saiu com 1")
+        with mock.patch.object(fu, "find_agy", return_value="/x/agy"), \
+                mock.patch.object(fu, "fetch_agy", side_effect=err):
+            out = fu.collect(args(no_claude=True, no_codex=True, no_clauth=True, no_agy=False), NOW)
+        self.assertEqual(out["accounts"], [])
+        self.assertEqual([(e["source"], e["code"]) for e in out["errors"]], [("agy", "auth")])
+
+    def test_configured_agy_missing_is_error_but_absent_is_not(self):
+        out = fu.collect(args(no_claude=True, no_codex=True, no_clauth=True, no_agy=False,
+                              agy_bin="/x/agy"), NOW)
+        self.assertEqual([e["source"] for e in out["errors"]], ["agy"])
+        with mock.patch.object(fu, "find_agy", return_value=None):
+            out = fu.collect(args(no_claude=True, no_codex=True, no_clauth=True, no_agy=False), NOW)
+        self.assertEqual(out["errors"], [])
+
+
+class ConfigSchemaTest(unittest.TestCase):
+    def test_main_xml_is_well_formed_and_has_every_key_main_qml_reads(self):
+        # XML malformado (ex: "--" dentro de comentario) faz o Plasma descartar em silencio
+        # as chaves depois do erro, e o widget passa a usar valor indefinido sem avisar.
+        import re
+        import xml.etree.ElementTree as ET
+        base = os.path.join(os.path.dirname(__file__), "..", "com.egion.aiquota", "contents")
+        tree = ET.parse(os.path.join(base, "config", "main.xml"))
+        keys = {e.get("name") for e in tree.iter() if e.tag.endswith("entry")}
+        with open(os.path.join(base, "ui", "main.qml"), encoding="utf-8") as f:
+            used = set(re.findall(r"Plasmoid\.configuration\.(\w+)", f.read()))
+        self.assertEqual(used - keys, set())
 
 
 if __name__ == "__main__":
